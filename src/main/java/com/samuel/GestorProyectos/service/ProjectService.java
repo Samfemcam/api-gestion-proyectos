@@ -11,4 +11,6 @@ public interface ProjectService {
     Project createProject(Project project);
     Project updateProject(Integer id, Project project);
     void deleteProject(Integer id);
+    List<Project> getProjectsByStatusId(Integer statusId);
+    Project assignDeveloperToProject(Integer projectId, Integer devId);
 }

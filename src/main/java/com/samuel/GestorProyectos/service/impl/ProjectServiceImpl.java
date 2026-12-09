@@ -90,6 +90,27 @@ public class ProjectServiceImpl implements ProjectService {
         projectRepository.delete(existing);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<Project> getProjectsByStatusId(Integer statusId) {
+        if (!statusRepository.existsById(statusId)) {
+            throw new NotFoundException("Estado " + statusId + " no encontrado");
+        }
+        return projectRepository.findByStatus_StatusId(statusId);
+    }
+
+    @Override
+    @Transactional
+    public Project assignDeveloperToProject(Integer projectId, Integer devId) {
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new NotFoundException("Proyecto " + projectId + " no encontrado"));
+        Developer developer = developerRepository.findById(devId)
+                .orElseThrow(() -> new NotFoundException("Programador " + devId + " no encontrado"));
+
+        project.getDevelopers().add(developer);
+        return projectRepository.save(project);
+    }
+
     private Status resolveStatus(Status status) {
         if (status == null || status.getStatusId() == null) {
             return null;
